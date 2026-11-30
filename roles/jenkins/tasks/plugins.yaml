@@ -1,0 +1,79 @@
+---
+- name: Install ACL support for running tasks as the Jenkins user
+  become: true
+  ansible.builtin.apt:
+    name: acl
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create plugin installer directory
+  ansible.builtin.file:
+    path: "{{ jenkins_plugin_manager_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download Jenkins plugin installation manager
+  ansible.builtin.get_url:
+    url: "https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/{{ jenkins_plugin_manager_version }}/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar"
+    dest: "{{ jenkins_plugin_manager_dir }}/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar"
+    checksum: "sha256:{{ jenkins_plugin_manager_sha256 }}"
+    owner: root
+    group: root
+    mode: '0644'
+    timeout: 60
+
+- name: Write required Jenkins plugins
+  ansible.builtin.copy:
+    content: "{{ jenkins_plugins | join('\n') }}\n"
+    dest: "{{ jenkins_plugin_manager_dir }}/plugins.txt"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Ensure Jenkins plugin directory exists
+  ansible.builtin.file:
+    path: "{{ jenkins_home }}/plugins"
+    state: directory
+    owner: jenkins
+    group: jenkins
+    mode: '0755'
+
+- name: Install Jenkins plugins and dependencies
+  become: true
+  become_user: jenkins
+  ansible.builtin.command:
+    argv:
+      - java
+      - -jar
+      - "{{ jenkins_plugin_manager_dir }}/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar"
+      - --war
+      - "{{ jenkins_war }}"
+      - --plugin-file
+      - "{{ jenkins_plugin_manager_dir }}/plugins.txt"
+      - --plugin-download-directory
+      - "{{ jenkins_home }}/plugins"
+      - --latest=false
+  register: jenkins_plugin_install
+  # The installer skips plugins already at the required version.
+  changed_when: "'downloaded successfully' in (jenkins_plugin_install.stdout ~ jenkins_plugin_install.stderr)"
+  notify: Restart Jenkins
+
+- name: Apply pending Jenkins restart
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Jenkins to finish starting
+  ansible.builtin.uri:
+    url: "{{ jenkins_url }}/login"
+    status_code: [200, 403]
+    use_proxy: false
+    timeout: 5
+  register: jenkins_ready
+  until:
+    - jenkins_ready.status | default(0) in [200, 403]
+    - jenkins_ready.x_jenkins is defined
+  retries: 60
+  delay: 5
+  when: not ansible_check_mode

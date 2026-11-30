@@ -148,3 +148,7 @@
   ansible.builtin.apt:
     name: trivy
     state: present
+
+- name: Configure Jenkins plugins
+  ansible.builtin.import_tasks: plugins.yaml
+  tags: jenkins_plugins
