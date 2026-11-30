@@ -5,6 +5,9 @@ jenkins:
 unclassified:
   location:
     url: {{ (jenkins_url | regex_replace('/+$', '') ~ '/') | to_json }}
+  githubpluginconfig:
+    hookSecretConfigs:
+      - credentialsId: {{ jenkins_github_webhook_credential_id | to_json }}
 
 credentials:
   system:
