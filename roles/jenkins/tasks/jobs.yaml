@@ -1,0 +1,30 @@
+---
+- name: Check that the Job DSL plugin is installed
+  ansible.builtin.find:
+    paths: "{{ jenkins_home }}/plugins"
+    patterns: ['job-dsl.jpi', 'job-dsl.hpi']
+    file_type: file
+  register: jenkins_job_dsl_plugin
+
+- name: Require the Job DSL plugin
+  ansible.builtin.assert:
+    that: jenkins_job_dsl_plugin.matched > 0
+    fail_msg: Run the jenkins_plugins tasks before creating pipeline jobs.
+  when: not ansible_check_mode
+
+- name: Create the Job DSL directory
+  ansible.builtin.file:
+    path: "{{ jenkins_job_dsl_dir }}"
+    state: directory
+    owner: root
+    group: jenkins
+    mode: '0750'
+
+- name: Deploy service pipeline job definitions
+  ansible.builtin.copy:
+    src: jobs.groovy
+    dest: "{{ jenkins_job_dsl_dir }}/jobs.groovy"
+    owner: root
+    group: jenkins
+    mode: '0640'
+  notify: Restart Jenkins

@@ -12,6 +12,9 @@
     fail_msg: Run the jenkins_plugins tasks before configuring JCasC.
   when: not ansible_check_mode
 
+- name: Prepare pipeline job definitions
+  ansible.builtin.import_tasks: jobs.yaml
+
 - name: Prepare the GitHub webhook credential
   ansible.builtin.import_tasks: credentials.yaml
 
