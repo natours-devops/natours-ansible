@@ -1,0 +1,64 @@
+---
+- name: Check that the Configuration as Code plugin is installed
+  ansible.builtin.find:
+    paths: "{{ jenkins_home }}/plugins"
+    patterns: ['configuration-as-code.jpi', 'configuration-as-code.hpi']
+    file_type: file
+  register: jenkins_casc_plugin
+
+- name: Require the Configuration as Code plugin
+  ansible.builtin.assert:
+    that: jenkins_casc_plugin.matched > 0
+    fail_msg: Run the jenkins_plugins tasks before configuring JCasC.
+  when: not ansible_check_mode
+
+- name: Create Jenkins Configuration as Code directory
+  ansible.builtin.file:
+    path: "{{ jenkins_casc_dir }}"
+    state: directory
+    owner: root
+    group: jenkins
+    mode: '0750'
+
+- name: Deploy Jenkins Configuration as Code settings
+  ansible.builtin.template:
+    src: jenkins-casc.yaml.j2
+    dest: "{{ jenkins_casc_dir }}/jenkins.yaml"
+    owner: root
+    group: jenkins
+    mode: '0640'
+  notify: Restart Jenkins
+
+- name: Create Jenkins systemd override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/jenkins.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Configure Jenkins to load the JCasC file at startup
+  ansible.builtin.template:
+    src: jenkins-casc.conf.j2
+    dest: /etc/systemd/system/jenkins.service.d/20-jcasc.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Jenkins
+
+- name: Apply Jenkins configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Jenkins after configuration
+  ansible.builtin.uri:
+    url: "{{ jenkins_url }}/login"
+    status_code: [200, 403]
+    use_proxy: false
+    timeout: 5
+  register: jenkins_casc_ready
+  until:
+    - jenkins_casc_ready.status | default(0) in [200, 403]
+    - jenkins_casc_ready.x_jenkins is defined
+  retries: 60
+  delay: 5
+  when: not ansible_check_mode

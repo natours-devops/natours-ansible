@@ -152,3 +152,7 @@
 - name: Configure Jenkins plugins
   ansible.builtin.import_tasks: plugins.yaml
   tags: jenkins_plugins
+
+- name: Configure Jenkins Configuration as Code
+  ansible.builtin.import_tasks: configuration.yaml
+  tags: jenkins_configuration
