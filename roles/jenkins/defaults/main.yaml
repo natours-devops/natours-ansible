@@ -3,6 +3,9 @@ jenkins_home: /var/lib/jenkins
 jenkins_war: /usr/share/java/jenkins.war
 jenkins_url: http://34.201.59.202:8080
 jenkins_casc_dir: "{{ jenkins_home }}/casc"
+jenkins_casc_secret_dir: "{{ jenkins_home }}/casc-secrets"
+jenkins_github_webhook_credential_id: github-webhook-secret
+# Supply jenkins_github_webhook_secret in an Ansible Vault encrypted vars file.
 
 jenkins_plugin_manager_version: "2.17.0"
 # Update the version and its release JAR checksum together.
@@ -21,4 +24,5 @@ jenkins_plugins:
   - git
   - credentials
   - credentials-binding
+  - plain-credentials
   

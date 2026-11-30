@@ -12,6 +12,9 @@
     fail_msg: Run the jenkins_plugins tasks before configuring JCasC.
   when: not ansible_check_mode
 
+- name: Prepare the GitHub webhook credential
+  ansible.builtin.import_tasks: credentials.yaml
+
 - name: Create Jenkins Configuration as Code directory
   ansible.builtin.file:
     path: "{{ jenkins_casc_dir }}"
