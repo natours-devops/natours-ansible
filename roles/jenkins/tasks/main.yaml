@@ -1,4 +1,7 @@
 ---
+- name: Configure swap
+  ansible.builtin.import_tasks: swap.yaml
+
 - name: Install dependencies
   ansible.builtin.import_tasks: dependencies.yaml
 
