@@ -1,12 +1,4 @@
 ---
-- name: Install ACL support for running tasks as the Jenkins user
-  become: true
-  ansible.builtin.apt:
-    name: acl
-    state: present
-    update_cache: true
-    cache_valid_time: 3600
-
 - name: Create plugin installer directory
   ansible.builtin.file:
     path: "{{ jenkins_plugin_manager_dir }}"
