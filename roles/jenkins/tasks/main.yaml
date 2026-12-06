@@ -5,6 +5,9 @@
 - name: Install dependencies
   ansible.builtin.import_tasks: dependencies.yaml
 
+- name: Install yq
+  ansible.builtin.import_tasks: yq.yaml
+
 - name: Install and start Jenkins
   ansible.builtin.import_tasks: jenkins.yaml
 
