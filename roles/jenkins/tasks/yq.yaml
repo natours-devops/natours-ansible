@@ -1,0 +1,14 @@
+---
+- name: Install Mike Farah's yq
+  vars:
+    yq_architectures:
+      x86_64: amd64
+      aarch64: arm64
+    yq_arch: "{{ yq_architectures[ansible_facts['architecture']] }}"
+  ansible.builtin.get_url:
+    url: "https://github.com/mikefarah/yq/releases/download/{{ jenkins_yq_version }}/yq_linux_{{ yq_arch }}"
+    dest: /usr/local/bin/yq
+    checksum: "sha256:{{ jenkins_yq_sha256[yq_arch] }}"
+    owner: root
+    group: root
+    mode: '0755'

@@ -1,0 +1,38 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install Java 21 and Git
+  ansible.builtin.apt:
+    name:
+      - openjdk-21-jdk
+      - git
+      - curl
+      - ca-certificates
+    state: present
+
+- name: Install fontconfig
+  ansible.builtin.apt:
+    name: fontconfig
+    state: present
+
+- name: Install ACL support for running tasks as the Jenkins user
+  become: true
+  ansible.builtin.apt:
+    name: acl
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: jenkins_plugins
+
+- name: Install unzip
+  ansible.builtin.apt:
+    name: unzip
+    state: present
+
+- name: Install GPG package
+  ansible.builtin.apt:
+    name: gnupg
+    state: present

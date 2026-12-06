@@ -1,0 +1,23 @@
+# Login and permissions remain managed separately for now.
+jenkins:
+  systemMessage: "Natours Jenkins configuration is managed by Ansible and JCasC."
+
+unclassified:
+  location:
+    url: {{ (jenkins_url | regex_replace('/+$', '') ~ '/') | to_json }}
+  githubpluginconfig:
+    hookSecretConfigs:
+      - credentialsId: {{ jenkins_github_webhook_credential_id | to_json }}
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: SYSTEM
+              id: {{ jenkins_github_webhook_credential_id | to_json }}
+              description: "GitHub webhook verification secret"
+              secret: "${GITHUB_WEBHOOK_SECRET}"
+
+jobs:
+  - file: {{ (jenkins_job_dsl_dir ~ '/jobs.groovy') | to_json }}

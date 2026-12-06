@@ -1,0 +1,58 @@
+---
+- name: Check the Jenkins swap file
+  ansible.builtin.stat:
+    path: "{{ jenkins_swap_file }}"
+    get_checksum: false
+  register: jenkins_swap_stat
+
+- name: Validate an existing Jenkins swap file
+  ansible.builtin.assert:
+    that:
+      - jenkins_swap_stat.stat.isreg
+      - jenkins_swap_stat.stat.size == (jenkins_swap_size_mib | int) * 1048576
+    fail_msg: "{{ jenkins_swap_file }} must be a regular file of {{ jenkins_swap_size_mib }} MiB."
+  when: jenkins_swap_stat.stat.exists
+
+- name: Create and format the Jenkins swap file
+  ansible.builtin.shell: |
+    set -eu
+    swap_file={{ jenkins_swap_file | quote }}
+    temp_file=$(mktemp "${swap_file}.XXXXXX")
+    trap 'rm -f -- "$temp_file"' EXIT
+    dd if=/dev/zero of="$temp_file" bs=1M count={{ jenkins_swap_size_mib | int }} conv=fsync status=none
+    mkswap "$temp_file"
+    mv -T --no-clobber -- "$temp_file" "$swap_file"
+  args:
+    creates: "{{ jenkins_swap_file }}"
+
+- name: Secure the Jenkins swap file
+  ansible.builtin.file:
+    path: "{{ jenkins_swap_file }}"
+    state: file
+    owner: root
+    group: root
+    mode: '0600'
+  when: not ansible_check_mode or jenkins_swap_stat.stat.exists
+
+- name: List active swap devices
+  ansible.builtin.command: swapon --show=NAME --noheadings --raw
+  register: jenkins_active_swap
+  changed_when: false
+  check_mode: false
+
+- name: Activate the Jenkins swap file
+  ansible.builtin.command:
+    argv:
+      - swapon
+      - --
+      - "{{ jenkins_swap_file }}"
+  changed_when: true
+  when:
+    - not ansible_check_mode
+    - jenkins_swap_file not in jenkins_active_swap.stdout_lines
+
+- name: Persist the Jenkins swap file in fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^[ \t]*{{ jenkins_swap_file | regex_escape }}[ \t]+'
+    line: "{{ jenkins_swap_file }} none swap sw 0 0"
