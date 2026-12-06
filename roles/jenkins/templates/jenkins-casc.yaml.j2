@@ -18,6 +18,12 @@ credentials:
               id: {{ jenkins_github_webhook_credential_id | to_json }}
               description: "GitHub webhook verification secret"
               secret: "${GITHUB_WEBHOOK_SECRET}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: {{ jenkins_gitops_credential_id | to_json }}
+              username: {{ jenkins_gitops_username | to_json }}
+              password: "${GITOPS_PAT}"
+              description: "Natours GitOps repository write access"
 
 jobs:
   - file: {{ (jenkins_job_dsl_dir ~ '/jobs.groovy') | to_json }}
