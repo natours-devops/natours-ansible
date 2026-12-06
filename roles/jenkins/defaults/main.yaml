@@ -8,7 +8,9 @@ jenkins_casc_dir: "{{ jenkins_home }}/casc"
 jenkins_casc_secret_dir: "{{ jenkins_home }}/casc-secrets"
 jenkins_job_dsl_dir: "{{ jenkins_home }}/jobdsl"
 jenkins_github_webhook_credential_id: github-webhook-secret
-# Supply jenkins_github_webhook_secret in an Ansible Vault encrypted vars file.
+jenkins_gitops_credential_id: natours-gitops-write
+jenkins_gitops_username: ThanujKularathna
+# Supply jenkins_github_webhook_secret and jenkins_gitops_pat in Ansible Vault.
 
 jenkins_yq_version: "v4.54.3"
 # Update the version and binary checksums together.

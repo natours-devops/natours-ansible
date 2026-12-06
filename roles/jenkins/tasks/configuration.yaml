@@ -15,7 +15,7 @@
 - name: Prepare pipeline job definitions
   ansible.builtin.import_tasks: jobs.yaml
 
-- name: Prepare the GitHub webhook credential
+- name: Prepare Jenkins credentials
   ansible.builtin.import_tasks: credentials.yaml
 
 - name: Create Jenkins Configuration as Code directory
