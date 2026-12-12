@@ -58,7 +58,7 @@
 
 - name: Wait for Jenkins to finish starting
   ansible.builtin.uri:
-    url: "{{ jenkins_url }}/login"
+    url: "{{ jenkins_local_url }}/login"
     status_code: [200, 403]
     use_proxy: false
     timeout: 5
