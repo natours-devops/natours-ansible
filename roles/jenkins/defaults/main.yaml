@@ -37,3 +37,4 @@ jenkins_plugins:
   - credentials
   - credentials-binding
   - plain-credentials
+  - timestamper
